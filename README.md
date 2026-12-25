@@ -30,6 +30,17 @@ Tested from a clean source archive on Linux with Python 3.12.16 and Pillow 13.0.
 
 Report an observed problem with a minimal synthetic fixture and a description of expected versus actual behavior. See [CONTRIBUTING.md](CONTRIBUTING.md). Please avoid customer assets, private data, and credentials. These tools are intended to be improved through reproducible real-world feedback, targeted regression tests and versioned releases.
 
+## Roadmap (planned)
+
+The long-term goal is a unified, approachable quality-control toolkit for developers and creative professionals. The initial utilities were built with AI-assisted development, human direction, and reproducible testing. Upcoming priorities are:
+
+- A graphical interface that runs the six checks locally and makes findings easier to understand.
+- Reproducible automated workflows and exportable quality reports for release and asset handoffs.
+- Cross-platform tests on macOS and Windows, in addition to the verified Linux baseline.
+- Improvements driven by genuine user reports, minimal reproductions, regression tests, and transparent versioned releases.
+
+This is an early project. These items are plans, not released features or claims of public adoption.
+
 ## License
 
 [MIT](LICENSE), copyright 2026 Luxafi Digital.
