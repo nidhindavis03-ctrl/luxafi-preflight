@@ -1,0 +1,29 @@
+{
+  "default": {
+    "firstScene": "a"
+  },
+  "scenes": {
+    "a": {
+      "panorama": "a.jpg",
+      "hotSpots": [
+        {
+          "type": "scene",
+          "sceneId": "missing",
+          "pitch": 0,
+          "yaw": 45
+        }
+      ]
+    },
+    "b": {
+      "panorama": "missing.jpg",
+      "hotSpots": [
+        {
+          "type": "scene",
+          "sceneId": "a",
+          "pitch": 0,
+          "yaw": 45
+        }
+      ]
+    }
+  }
+}

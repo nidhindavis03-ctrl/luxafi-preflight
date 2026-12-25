@@ -1,0 +1,4 @@
+sample_id,iteration_count,synthetic_reading,fictional_date,comment
+DEMO-X,7,3.1415,2000-01-01,"Synthetic fixture, not real data"
+DEMO-Y,2,2.718,2000-01-02,"Quoted ""synthetic"" and
+multiline example"

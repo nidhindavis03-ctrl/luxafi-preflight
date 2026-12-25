@@ -1,0 +1,32 @@
+{
+  "delimiter": ",",
+  "exact_order": true,
+  "allow_extra": false,
+  "spreadsheet_risk": true,
+  "columns": [
+    {
+      "name": "sample_id",
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    {
+      "name": "iteration_count",
+      "type": "integer",
+      "required": true
+    },
+    {
+      "name": "synthetic_reading",
+      "type": "decimal",
+      "required": true
+    },
+    {
+      "name": "fictional_date",
+      "type": "date"
+    },
+    {
+      "name": "comment",
+      "type": "string"
+    }
+  ]
+}

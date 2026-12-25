@@ -1,0 +1,3 @@
+path,width,height,mode,max_bytes,sha256
+hero.png,320,180,RGB,100000,
+details/detail.png,160,160,RGBA,100000,
