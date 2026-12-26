@@ -5,6 +5,10 @@ import subprocess, sys
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECTS = {
+    ".": [
+        (["-B", "-m", "unittest", "discover", "-s", "preflight_tests", "-v"], 0),
+        (["-B", "preflight.py", "batch", "examples/preflight-batch.json", "--json"], 0),
+    ],
     "luxafi-releasecheck": [
         (["-m","unittest","discover","-s","tests","-v"], 0),
         (["releasecheck.py","examples/demo","--strict"], 0),
