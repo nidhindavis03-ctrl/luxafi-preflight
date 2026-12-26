@@ -26,6 +26,22 @@ python luxafi-oss-portfolio/verify_all.py
 
 Tested from a clean source archive on Linux with Python 3.12.16 and Pillow 13.0.0: 268 individual regression tests, and 18 controlled command invocations matched expected exit status. macOS, Windows and other Python versions have not been verified. All example assets are synthetic. Each utility's README contains a CLI command for a valid example and the applicable output format.
 
+## Unified runner (0.1.0)
+
+Use one command for all six checkers instead of moving between directories. A reusable JSON manifest lets a team repeat the same set of checks before each delivery.
+
+```sh
+python preflight.py list
+python preflight.py run releasecheck path/to/site --strict
+python preflight.py batch examples/preflight-batch.json
+python preflight.py batch examples/preflight-batch.json --json > report.json
+python -B -m unittest discover -s preflight_tests -v
+```
+
+The included batch contains six synthetic passing examples. Each job selects a fixed checker and passes its documented arguments; no arbitrary shell commands are accepted. A batch's relative input paths resolve from the manifest's directory. The direct `run` command uses your current working directory and passes through the checker's arguments and exit status.
+
+See [batch manifest format and limits](docs/batch-runner.md). Batch reports contain the original checker JSON findings, not just a single overall pass. Review them locally before sharing because they can contain filenames, paths or other input-derived information. The unified runner makes no network requests and has no new dependencies; Pillow is still required for the two image checks. The local regression suite includes 24 runner tests in addition to the original 268 checker tests. Linux/Python 3.12.16/Pillow 13.0.0 verified; other OS versions remain unverified.
+
 ## Maintenance and contributions
 
 Report an observed problem with a minimal synthetic fixture and a description of expected versus actual behavior. See [CONTRIBUTING.md](CONTRIBUTING.md). Please avoid customer assets, private data, and credentials. These tools are intended to be improved through reproducible real-world feedback, targeted regression tests and versioned releases.
@@ -35,7 +51,7 @@ Report an observed problem with a minimal synthetic fixture and a description of
 The long-term goal is a unified, approachable quality-control toolkit for developers and creative professionals. The initial utilities were built with AI-assisted development, human direction, and reproducible testing. Upcoming priorities are:
 
 - A graphical interface that runs the six checks locally and makes findings easier to understand.
-- Reproducible automated workflows and exportable quality reports for release and asset handoffs.
+- More reusable report formats and automated workflows, building on the released unified batch runner.
 - Cross-platform tests on macOS and Windows, in addition to the verified Linux baseline.
 - Improvements driven by genuine user reports, minimal reproductions, regression tests, and transparent versioned releases.
 
