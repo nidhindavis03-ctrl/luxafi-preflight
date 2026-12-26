@@ -82,6 +82,23 @@ class EdgeCases(unittest.TestCase):
             self.skipTest("Symlinks unavailable")
         self.assertIn("invalid-asset-path", self.codes({"panorama":"link.jpg"}))
 
+    def test_nested_symlink_loop_is_invalid(self):
+        try:
+            (self.root / "loop").symlink_to("loop", target_is_directory=True)
+        except OSError:
+            self.skipTest("Symlinks unavailable")
+        self.assertIn("invalid-asset-path", self.codes({"panorama":"loop/a.jpg"}))
+
+    def test_missing_regular_file_is_not_resolution_error(self):
+        self.assertIn("asset-not-found", self.codes({"panorama":"missing.jpg"}))
+        self.assertNotIn("invalid-asset-path", self.codes({"panorama":"missing.jpg"}))
+
+    def test_without_pillow_image_warning_is_retained(self):
+        with patch("panocheck.Image", None):
+            report = validate({"panorama":"a.jpg"}, self.root, check_images=True)
+        self.assertIn("image-check-unavailable", {f["code"] for f in report["findings"]})
+        self.assertEqual(report["errors"], 0)
+
     def test_empty_and_nonstring_assets(self):
         (self.root/"empty.jpg").touch()
         self.assertIn("empty-asset", self.codes({"panorama":"empty.jpg"}))
@@ -199,7 +216,8 @@ class EdgeCases(unittest.TestCase):
     def test_shipped_cli_examples(self):
         for name,code in (("valid",0),("broken",1)):
             with self.subTest(name=name):
-                r = subprocess.run([sys.executable,"panocheck.py",f"examples/{name}/tour.json","--json","--strict"],
+                flags = [] if Image is not None else ["--paths-only"]
+                r = subprocess.run([sys.executable,"panocheck.py",f"examples/{name}/tour.json","--json","--strict",*flags],
                                    capture_output=True,text=True)
                 self.assertEqual(r.returncode,code)
                 self.assertIsInstance(json.loads(r.stdout)["findings"],list)
