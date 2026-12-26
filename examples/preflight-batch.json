@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "checks": [
+    {"id": "site", "tool": "releasecheck", "args": ["../luxafi-releasecheck/examples/demo", "--strict"]},
+    {"id": "tour", "tool": "panocheck", "args": ["../luxafi-panocheck/examples/valid/tour.json", "--strict"]},
+    {"id": "model", "tool": "gltfcheck", "args": ["../luxafi-gltfcheck/examples/valid", "--strict"]},
+    {"id": "captions", "tool": "subtitlecheck", "args": ["../luxafi-subtitlecheck/examples/reference.srt", "--strict"]},
+    {"id": "images", "tool": "mediahandoff", "args": ["../luxafi-mediahandoff/examples/delivery", "../luxafi-mediahandoff/examples/manifest.csv", "--strict"]},
+    {"id": "data", "tool": "csvcontract", "args": ["../luxafi-csvcontract/examples/valid.csv", "../luxafi-csvcontract/examples/contract.json", "--strict"]}
+  ]
+}
