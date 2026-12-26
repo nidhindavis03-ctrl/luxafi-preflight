@@ -1,6 +1,6 @@
 # PanoCheck
 
-Version 0.4.0 — early release.
+Version 0.4.1 — early release.
 
 A read-only, offline checker for Pannellum-based virtual tours. It checks a local exported deployment folder, not a live customer site. The current version targets static equirectangular, cube-map and complete multiresolution tours being prepared for handoff.
 
@@ -36,4 +36,4 @@ The angular-coverage ratio heuristic checks explicit haov/vaov values and flags 
 
 ### Review tests
 
-Run `python -m unittest discover -s tests -v`. The v0.4.0 review includes regression checks for invalid JSON/UTF-8, duplicate keys, symlink loops and traversal, malformed asset URLs, projection ranges, complete and partial tile metadata, edge tile dimensions, corrupted JPEG data that passes header verification, strict-mode exit codes, and resource-budget warnings. See QA.md for the actual clean-package results. No live browser or mobile-device rendering is claimed.
+Run `python -m unittest discover -s tests -v`. The v0.4.1 review includes 52 regression checks for invalid JSON/UTF-8, duplicate keys, symlink loops and traversal, malformed asset URLs, projection ranges, complete and partial tile metadata, edge tile dimensions, corrupted JPEG data that passes header verification, strict-mode exit codes, and resource-budget warnings. The 0.4.1 fix preserves errors for symlink loops on newer Python and makes the CLI example test select paths-only mode when Pillow is absent. See QA.md for the actual Linux and Apple Silicon macOS results. No live browser or mobile-device rendering is claimed.
