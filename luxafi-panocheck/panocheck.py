@@ -4,13 +4,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import stat
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from collections import deque
 import warnings
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 MAX_CONFIG_BYTES = 8 * 1024 * 1024
 MAX_ASSET_CHECKS = 20_000
 MAX_DECODE_PIXELS = 40_000_000
@@ -95,12 +96,18 @@ def validate(config, root, viewer_dir=".", *, check_images=True, max_panorama_wi
             if not target.is_relative_to(root):
                 add("error","outside-root",loc,"Path resolves outside the deployment root.");return
             rel=target.relative_to(root).as_posix()
-            if not target.is_file():
+            # stat() preserves resolution errors (e.g. ELOOP). Newer pathlib
+            # is_file() suppresses these and otherwise labels symlink loops as missing.
+            try:
+                info_stat = target.stat()
+            except (FileNotFoundError, NotADirectoryError):
                 add("error","asset-not-found",loc,f"Missing local asset: {rel}");return
-            if target.stat().st_size==0:
+            if not stat.S_ISREG(info_stat.st_mode):
+                add("error","asset-not-found",loc,f"Missing local asset: {rel}");return
+            if info_stat.st_size==0:
                 add("error","empty-asset",loc,f"Empty image: {rel}");return
             if rel not in assets:
-                assets[rel]={"bytes":target.stat().st_size}
+                assets[rel]={"bytes":info_stat.st_size}
                 if check_images and Image is not None:
                     try:
                         with warnings.catch_warnings():
