@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, ci/cross-platform-preflight]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install pinned image dependency
-        run: python -m pip install --only-binary=:all: -r luxafi-mediahandoff/requirements.txt
+        run: |
+          python -m pip install --only-binary=:all: -r luxafi-mediahandoff/requirements.txt
       - name: Run all regression suites and CLI examples
         run: python luxafi-oss-portfolio/verify_all.py
