@@ -29,7 +29,7 @@ Each check runs in order even after findings or a tool failure. Exit 0 means all
 
 ## Limits and boundaries
 
-Manifest: 256 KiB, 1–40 jobs, unique ASCII IDs (1–80 letters, digits, dot, hyphen or underscore), up to 100 arguments per job and 4096 characters per argument. Each batch child has a 120-second timeout. The runner rejects a captured child report over 16 MiB; this check occurs after capture and is not a hard memory cap. The individual checkers retain their own resource budgets and supported formats. Direct `run` does not impose a timeout. The runner uses the current Python interpreter; Pillow must be installed to run the image-dependent checks. No network, credentials or paid service is needed. A successful run does not certify overall production readiness, security or correctness.
+Manifest: 256 KiB, 1–40 jobs, unique ASCII IDs (1–80 letters, digits, dot, hyphen or underscore), up to 100 arguments per job and 4096 characters per argument. Arguments must contain valid Unicode scalar values; escaped unpaired surrogates are rejected before any job runs, while ordinary non-ASCII and supplementary-plane characters remain supported. Each batch child has a 120-second timeout. The runner rejects a captured child report over 16 MiB; this check occurs after capture and is not a hard memory cap. The individual checkers retain their own resource budgets and supported formats. Direct `run` does not impose a timeout. The runner uses the current Python interpreter; Pillow must be installed to run the image-dependent checks. No network, credentials or paid service is needed. A successful run does not certify overall production readiness, security or correctness.
 
 ## Verification
 

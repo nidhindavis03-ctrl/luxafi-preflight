@@ -121,6 +121,24 @@ class PreflightTests(unittest.TestCase):
                 self.write([{**self.job, 'args': args}])
                 with self.assertRaises(preflight.ManifestError): preflight.load_manifest(self.manifest)
 
+    def test_unpaired_unicode_surrogates_fail_before_any_job(self):
+        for argument in ['\ud800', '\udc80', 'name\udfff.csv']:
+            with self.subTest(argument=ascii(argument)):
+                self.write([self.job, {**self.job, 'id': 'bad', 'args': [argument]}])
+                with patch('preflight.batch_job') as runner, contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(preflight.run_batch(self.manifest, True), 2)
+                    runner.assert_not_called()
+                p = self.cli('batch', self.manifest, '--json')
+                self.assertEqual(p.returncode, 2)
+                self.assertIn('unpaired Unicode surrogates', p.stderr)
+                self.assertNotIn('Traceback', p.stderr)
+
+    def test_unicode_scalar_arguments_remain_valid(self):
+        for argument in ['मीडिया.csv', 'caf\u00e9.csv', '\U0001f600.csv']:
+            with self.subTest(argument=argument):
+                self.write([{**self.job, 'args': [argument]}])
+                self.assertEqual(preflight.load_manifest(self.manifest)[0]['args'], [argument])
+
     def test_input_validation_runs_before_any_job(self):
         self.write([self.job, {**self.job, 'tool': 'sh'}])
         with patch('preflight.batch_job') as runner, contextlib.redirect_stderr(io.StringIO()):
