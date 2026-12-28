@@ -61,6 +61,10 @@ def load_manifest(path):
             fail('unknown tool')
         if not isinstance(args, list) or not 1 <= len(args) <= 100 or not all(isinstance(a, str) and 0 < len(a) <= 4096 and '\x00' not in a for a in args):
             fail('args must be 1–100 nonempty text arguments of at most 4096 characters')
+        # JSON permits escaped lone surrogates, but they are not valid Unicode
+        # scalar values and may fail or change meaning at the OS argv boundary.
+        if any(any(0xD800 <= ord(c) <= 0xDFFF for c in a) for a in args):
+            fail('args must not contain unpaired Unicode surrogates')
         if any(a in ('--json', '--help', '-h', '--version', '--') for a in args):
             fail('batch controls output; help/version/--json/-- are not allowed in batch arguments')
     return checks
