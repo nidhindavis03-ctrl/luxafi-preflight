@@ -89,6 +89,17 @@ class EdgeCases(unittest.TestCase):
             self.skipTest("Symlinks unavailable")
         self.assertIn("invalid-asset-path", self.codes({"panorama":"loop/a.jpg"}))
 
+    def test_missing_child_of_valid_directory_link_is_not_resolution_error(self):
+        target = self.root / "real-directory"
+        target.mkdir()
+        try:
+            (self.root / "directory-link").symlink_to(target, target_is_directory=True)
+        except OSError:
+            self.skipTest("Symlinks unavailable")
+        codes = self.codes({"panorama":"directory-link/missing.jpg"})
+        self.assertIn("asset-not-found", codes)
+        self.assertNotIn("invalid-asset-path", codes)
+
     def test_missing_regular_file_is_not_resolution_error(self):
         self.assertIn("asset-not-found", self.codes({"panorama":"missing.jpg"}))
         self.assertNotIn("invalid-asset-path", self.codes({"panorama":"missing.jpg"}))

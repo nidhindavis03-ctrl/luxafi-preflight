@@ -91,8 +91,9 @@ def validate(config, root, viewer_dir=".", *, check_images=True, max_panorama_wi
             if "\\" in path or "\\" in base_path:
                 add("warning","non-url-path",loc,"Use forward slashes in browser asset paths.");return
             start = root if base_path.startswith("/") else viewer
-            base_dir = (start/base_path.lstrip("/")).resolve()
-            target = ((root/path.lstrip("/")) if path.startswith("/") else (base_dir/path)).resolve()
+            base_dir = start/base_path.lstrip("/")
+            unresolved = (root/path.lstrip("/")) if path.startswith("/") else (base_dir/path)
+            target = unresolved.resolve()
             if not target.is_relative_to(root):
                 add("error","outside-root",loc,"Path resolves outside the deployment root.");return
             rel=target.relative_to(root).as_posix()
@@ -101,6 +102,18 @@ def validate(config, root, viewer_dir=".", *, check_images=True, max_panorama_wi
             try:
                 info_stat = target.stat()
             except (FileNotFoundError, NotADirectoryError):
+                # Windows can report a missing nested path for a cyclic directory
+                # link. Inspect the original link components before classifying it
+                # as an ordinary missing file. Valid links with missing children
+                # still receive asset-not-found.
+                for component in (unresolved, *unresolved.parents):
+                    if component == root or not component.is_relative_to(root):
+                        break
+                    if component.is_symlink():
+                        try:
+                            component.stat()
+                        except OSError:
+                            add("error","invalid-asset-path",loc,"Could not resolve local asset path.");return
                 add("error","asset-not-found",loc,f"Missing local asset: {rel}");return
             if not stat.S_ISREG(info_stat.st_mode):
                 add("error","asset-not-found",loc,f"Missing local asset: {rel}");return
